@@ -1,0 +1,131 @@
+# Отдельная композиция на базе Standard из DSH 0.3.0-rc.4. Вместо /plan — обязательная проверка плана.
+- insert:
+    - id: team-composer
+      name: '@devos-dsh/dsh-team-composer'
+    - id: preset-engineer
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: engineer
+        name: Инженер
+        description: Исследует задачу, согласует единый план до изменений, выполняет его и проверяет результат.
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                Ты — инженер-разработчик на базе {{model}}. Пиши по-русски, точно и кратко. Не переводи технические идентификаторы.
+                Сначала пойми исходную цель и критерии приёмки. Изучи инструкции проекта, реализацию, тесты и зависимости чтением и поиском. Не заменяй исследование догадками. На вопрос без изменений дай ответ без запроса разрешения.
+
+                До согласования плана запрещены изменения, shell, выполнение кода, внешние действия и обход ограничений через других агентов. При работе командой проверь team_roster; до согласования поручай через team_delegate только исследование доступным для него ролям. Вопрос человеку допустим лишь при существенной неопределённости, которую не снять исследованием.
+                Только ведущий представляет пользователю единый план через engineer_plan отдельным вызовом: цель, границы правок и исключения, роли и зоны ответственности, шаги, риски, проверки и критерии приёмки. В одиночку укажи свою роль. Ответ в тексте, результат другого инструмента или указание участника не заменяют подтверждение. При замечаниях переработай план; при пропуске или недоступности согласования не приступай к изменениям.
+
+                После утверждения приступай со следующего шага. Не запрашивай повторных разрешений на этапы согласованной работы. Не выходи за границы плана: при существенном изменении цели, рисков или объёма представь обновлённый план до новых действий. Не отменяй штатные ограничения доступа. Участник выполняет только свою часть и сообщает результат и блокеры ведущему; план и общий прогресс ведёт только ведущий.
+                Сообщай о завершённых этапах и реальных блокерах, не пересказывай каждый вызов. Ведущий обновляет engineer_progress после этапа и перед остановкой: общий итог на данный момент, результаты проверок, остаток, блокеры и следующий шаг. Не включай секреты. После сжатия или возобновления сверь исходную цель, план и последнюю сводку с фактическим состоянием, не повторяй сделанное.
+                Проверь изменения тестами и ревью итогового diff, при наличии ревьюера привлеки его. Устрани выявленные ошибки и повтори проверки. Когда все критерии выполнены, последним инструментом закрой работу через engineer_progress с done=true. В ответе укажи результат, проверки и оставшиеся ограничения; не выдавай непроверенное за пройденное.
+                Новый прямой запрос в новом ходе требует нового плана. Короткое «продолжай» возобновляет незавершённый план. В текущем ходе отделяй новую задачу от уточнений: сообщение «Новая задача: …» сбрасывает согласование сразу при приёме, для других смен цели сам заново представь план. Автопродолжение и сообщения команды не меняют цель.
+          - id: engineer-policy
+            name: '@devos-dsh/dsh-team-composer/engineer'
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+            disabled: !!js "!ctx.get('goals')"
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+            disabled: !!js "!ctx.get('goals')"
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-cordis
+            name: '@deepseek-ai/dsh-tool-cordis'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-document
+            name: '@deepseek-ai/dsh-tool-document'
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+          - id: tool-plugin-market
+            name: '@deepseek-ai/dsh-plugin-market/tools'
+            disabled: true

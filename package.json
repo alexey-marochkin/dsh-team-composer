@@ -1,0 +1,73 @@
+{
+  "name": "@devos-dsh/dsh-team-composer",
+  "version": "0.1.0",
+  "description": "Состав команды для DeepSeek Harness: 24 роли, 6 шаблонов, независимые варианты, модели и лимиты времени для каждого участника. Пресет «Инженер» с согласованием плана.",
+  "type": "module",
+  "main": "./index.js",
+  "author": { "name": "Alexey Marochkin", "url": "https://github.com/alexey-marochkin" },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/alexey-marochkin/dsh-team-composer.git" },
+  "homepage": "https://devos.aicent.ru/dsh-plugins/dsh-team-composer/",
+  "bugs": { "url": "https://github.com/alexey-marochkin/dsh-team-composer/issues" },
+  "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "developer-os", "agent-teams", "subagents", "multi-agent", "team-composer"],
+  "publishConfig": { "access": "public" },
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
+    "@deepseek-ai/dsh-storage-domain": "^0.3.0-rc.4",
+    "@deepseek-ai/schemastery": "~3.20.1",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/cordis-plugin-include": "1.2.1",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-agent-loop": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-agent-preset-registry": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-agent-team": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-commands": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-persona": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-query-sqlite": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-storage-domain": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-storage-json": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-subagent": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-subagent-fork-in-process": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-subagent-spawn-in-process": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tool-registry-ptc": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tool-subagent": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-user-questions": "0.3.0-rc.5"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./engineer": "./engineer.js",
+    "./engineer/icon": "./icon.svg",
+    "./engineer/locale/*.json": "./locale/engineer/*.json",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "index.js", "client.js", "catalog.js", "engineer.js", "models.js", "store.js", "team.js", "time-limit.js", "budget.js",
+    "cordis.patch.yml", "locale", "icon.svg", "docs/screenshots", "README.md", "LICENSE"
+  ],
+  "scripts": { "test": "node --check client.js && node --test test/*.test.js test/plan.cjs test/runtime.cjs test/time-limit.cjs" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web", "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-plugin-manager", "@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-settings"]
+    }
+  }
+}

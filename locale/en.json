@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Team composition",
+    "description": "Enable Agent Teams and open Team composition beside the message box. Choose a template, variant and models, then select Apply to chat. For plan approval choose the Инженер preset before the first message. Includes /team-budget. Teammates send context to selected providers and consume quota. Model permissions apply to all chats. Finish running tasks before disabling the plugin, which removes its restrictions."
+  }
+}
