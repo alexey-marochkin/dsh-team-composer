@@ -13,7 +13,7 @@ const runtime = process.versions.electron
   : path.resolve(__dirname, '../package.json');
 const { peerDependencies } = require('../package.json');
 registerHooks({ resolve(specifier, context, next) {
-  if (specifier.startsWith('@deepseek-ai/') || specifier === 'zod') {
+  if (specifier.startsWith('@deepseek-ai/')) {
     if (context.parentURL?.endsWith('/time-limit.js')) assert.ok(peerDependencies[specifier], specifier);
     return next(specifier, { ...context, parentURL: pathToFileURL(runtime).href });
   }

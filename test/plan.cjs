@@ -13,7 +13,7 @@ const runtime = process.versions.electron
 registerHooks({
   // Для собственных импортов пакета проверяем штатные exports, не заменяем модуль тестовой копией.
   resolve(specifier, context, next) {
-    if (specifier.startsWith('@deepseek-ai/') || specifier === 'zod') {
+    if (specifier.startsWith('@deepseek-ai/')) {
       return next(specifier, { ...context, parentURL: pathToFileURL(runtime).href });
     }
     if (specifier.startsWith('@devos-dsh/dsh-team-composer/')) {

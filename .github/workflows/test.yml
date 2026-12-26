@@ -26,4 +26,15 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
-      - run: npm pack --dry-run --ignore-scripts
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.11.0
+      - name: Проверить установку архива рядом с Zod 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=$(mktemp -d)
+          archive=$(npm pack --silent --ignore-scripts --pack-destination "$dest")
+          pnpm --dir "$dest" add --ignore-scripts --config.node-linker=hoisted --config.auto-install-peers=false \
+            zod@3.25.76 "$dest/$archive"
+          node test/installed.cjs "$dest"

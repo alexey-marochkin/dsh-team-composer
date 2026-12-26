@@ -20,7 +20,7 @@ if (!process.versions.electron && process.env.DSH_NODE_EXECUTABLE && process.exe
   if (process.versions.electron) {
     const runtime = join(dirname(process.execPath), 'resources', 'app.asar', 'dsh', 'package.json');
     registerHooks({ resolve(specifier, context, next) {
-      if (specifier === 'zod' || specifier.startsWith('@deepseek-ai/')) {
+      if (specifier.startsWith('@deepseek-ai/')) {
         return next(specifier, { ...context, parentURL: pathToFileURL(runtime).href });
       }
       return next(specifier, context);

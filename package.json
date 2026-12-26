@@ -1,6 +1,6 @@
 {
   "name": "@devos-dsh/dsh-team-composer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Состав команды для DeepSeek Harness: 24 роли, 6 шаблонов, независимые варианты, модели и лимиты времени для каждого участника. Пресет «Инженер» с согласованием плана.",
   "type": "module",
   "main": "./index.js",
@@ -12,12 +12,14 @@
   "keywords": ["deepseek-harness", "dsh", "dsh-plugin", "developer-os", "agent-teams", "subagents", "multi-agent", "team-composer"],
   "publishConfig": { "access": "public" },
   "engines": { "dsh": "^0.3.0-rc.4" },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
   "peerDependencies": {
     "@deepseek-ai/dsh-llm": "^0.3.0-rc.4",
     "@deepseek-ai/dsh-tools": "^0.3.0-rc.4",
     "@deepseek-ai/dsh-storage-domain": "^0.3.0-rc.4",
-    "@deepseek-ai/schemastery": "~3.20.1",
-    "zod": "^4.6.6"
+    "@deepseek-ai/schemastery": "~3.20.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.2.1",

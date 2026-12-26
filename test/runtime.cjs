@@ -14,7 +14,7 @@ const runtime = process.versions.electron
   : path.resolve(__dirname, '../package.json');
 const { peerDependencies } = require('../package.json');
 registerHooks({ resolve(specifier, context, next) {
-  if (specifier.startsWith('@deepseek-ai/') || specifier === 'zod') {
+  if (specifier.startsWith('@deepseek-ai/')) {
     if (/dsh-team-composer\/[^/]+\.js$/.test(context.parentURL ?? '')) assert.ok(peerDependencies[specifier.split('/pipeline')[0]], specifier);
     return next(specifier, { ...context, parentURL: pathToFileURL(runtime).href });
   }
