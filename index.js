@@ -49,8 +49,26 @@ export function editor(ctx, store) {
   };
 }
 
+// Проверяет доступность сервисов командного режима DSH и публикует вердикт в __DEVOS_API_HEALTH__.
+function reportTeamComposerApiHealth(ctx) {
+  const handles = [
+    { id: 'connection.fetch.register', kind: 'critical', ok: typeof ctx?.connection?.fetch?.register === 'function' },
+    { id: 'tools.register', kind: 'critical', ok: typeof ctx?.tools?.register === 'function' },
+    { id: 'storageDomain', kind: 'critical', ok: Boolean(ctx?.storageDomain) },
+    { id: 'agentPresets', kind: 'optional', ok: Boolean(ctx?.get?.('agentPresets')) },
+  ];
+  const missing = handles.filter(h => !h.ok && h.kind === 'critical').map(h => h.id);
+  const degraded = handles.filter(h => !h.ok && h.kind !== 'critical').map(h => h.id);
+  const store = globalThis.__DEVOS_API_HEALTH__ || (globalThis.__DEVOS_API_HEALTH__ = Object.create(null));
+  store['@devos-dsh/dsh-team-composer'] = {
+    ...(store['@devos-dsh/dsh-team-composer'] || {}),
+    host: { version: '0.1.2', ok: missing.length === 0, handles, missing, degraded, checkedAt: Date.now() },
+  };
+}
+
 // Не изменяем конфигурацию штатных пресетов, регистрируем политику только пока подключён Host-плагин.
 export async function apply(ctx) {
+  reportTeamComposerApiHealth(ctx);
   const store = await openStore(ctx);
   const engineer = await installEngineer(ctx);
   installTeam(ctx, store, engineer);

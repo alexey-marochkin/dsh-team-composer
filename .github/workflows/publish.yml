@@ -1,6 +1,10 @@
-name: Ручной выпуск @devos-dsh/dsh-team-composer
+name: Publish @devos-dsh/dsh-team-composer
 
-on: workflow_dispatch
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -9,7 +13,5 @@ permissions:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
-    uses: alexey-marochkin/devos-dsh-catalog/.github/workflows/reusable-publish-plugin.yml@c85555930a0dec763fbe718d993f635b840d1880
-    secrets:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-      CATALOG_DISPATCH_TOKEN: ${{ secrets.CATALOG_DISPATCH_TOKEN }}
+    uses: alexey-marochkin/devos-dsh-catalog/.github/workflows/reusable-publish-plugin.yml@main
+    secrets: inherit
